@@ -1,0 +1,70 @@
+# Soft Constraints MoE Configuration
+# Reproduces Table 1 results: ConvMoE with Auxiliary Importance Loss
+
+# Model Configuration
+model:
+  architecture: "resnet18_moe"
+  base_architecture: "resnet18"
+  num_classes: 100
+  small_inputs: true
+
+  # MoE Configuration
+  moe:
+    num_experts: 4
+    k: 2  # Top-2 routing as in paper
+    moe_layer_prefix: "layer4"  # Place MoE in layer4 (as in paper)
+    routing_network: "gap_fc"   # GAP-FC routing network
+    
+    # Soft Constraint Configuration (Section 3.2)
+    constraint_type: "soft"
+    auxiliary_loss_type: "auxiliary_importance"  # Main paper contribution
+    auxiliary_loss_weight: 0.5  # Paper uses 0.5 weight
+    
+    # Additional MoE Settings
+    use_ste: true  # Straight-through estimator
+    expert_capacity: null  # No hard capacity limits
+    noise_std: 0.1  # Noise for exploration
+
+# Training Configuration  
+training:
+  max_epochs: 200
+  batch_size: 128
+  learning_rate: 0.1
+  weight_decay: 0.0005
+  momentum: 0.9
+  scheduler: "polynomial"
+  polynomial_power: 0.9
+
+# Data Configuration
+data:
+  dataset: "cifar100"
+  data_dir: "./data"
+  val_split: 5000
+  num_workers: 4
+  normalize: true
+  
+  # Data augmentation
+  augmentation:
+    random_crop: 
+      size: 32
+      padding: 4
+    random_horizontal_flip: true
+    color_jitter:
+      brightness: 0.3
+      contrast: 0.3
+      saturation: 0.3
+      hue: 0.3
+
+# Expected Results (from paper Table 1)
+expected_results:
+  test_accuracy: 0.74  # ~74-75% accuracy with auxiliary importance
+  baseline_improvement: "+2-3%"  # Improvement over baseline ResNet
+  expert_specialization: true
+  notes: "ConvMoE with auxiliary importance loss shows expert specialization"
+
+# Paper Context
+paper_reference:
+  section: "Table 1 - ConvMoE Performance"
+  method: "Soft constraints with auxiliary importance loss"
+  key_contribution: "Auxiliary importance loss based on coefficient of variation"
+  description: "Encourages balanced expert utilization while allowing specialization"

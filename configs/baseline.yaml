@@ -1,0 +1,50 @@
+# Baseline ResNet-18 Configuration
+# Reproduces baseline results for comparison with MoE experiments from the paper
+
+# Model Configuration
+model:
+  architecture: "resnet18"
+  num_classes: 100
+  small_inputs: true  # For CIFAR-100 (32x32 images)
+  pretrained: false
+
+# Training Configuration
+training:
+  max_epochs: 200
+  batch_size: 128
+  learning_rate: 0.1
+  weight_decay: 0.0005
+  momentum: 0.9
+  scheduler: "polynomial"
+  polynomial_power: 0.9
+
+# Data Configuration  
+data:
+  dataset: "cifar100"
+  data_dir: "./data"
+  val_split: 5000
+  num_workers: 4
+  normalize: true
+  
+  # Data augmentation (as used in paper)
+  augmentation:
+    random_crop: 
+      size: 32
+      padding: 4
+    random_horizontal_flip: true
+    color_jitter:
+      brightness: 0.3
+      contrast: 0.3
+      saturation: 0.3
+      hue: 0.3
+
+# Expected Results (from paper)
+expected_results:
+  test_accuracy: 0.72  # ~72% accuracy baseline
+  notes: "Baseline ResNet-18 performance for comparison with MoE variants"
+
+# Paper Context
+paper_reference:
+  section: "Table 1 - Baseline comparison"
+  description: "Standard ResNet-18 without MoE layers"
+  purpose: "Baseline for measuring MoE improvements"

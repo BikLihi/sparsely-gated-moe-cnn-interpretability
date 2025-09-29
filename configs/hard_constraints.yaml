@@ -1,0 +1,95 @@
+# Hard Constraints MoE Configuration  
+# Reproduces Table 4 results: Hard Constraints vs Soft Constraints
+
+# Model Configuration
+model:
+  architecture: "resnet18_moe"
+  base_architecture: "resnet18"
+  num_classes: 100
+  small_inputs: true
+
+  # MoE Configuration
+  moe:
+    num_experts: 4
+    k: 2  # Top-2 routing
+    moe_layer_prefix: "layer4"
+    
+    # Hard Constraint Configuration (Section 3.3)
+    constraint_type: "hard"
+    hard_constraint_method: "relative_importance"  # or "absolute_importance"
+    constraint_threshold: 0.1  # Importance threshold
+    
+    # No soft constraints when using hard constraints
+    auxiliary_loss_type: null
+    auxiliary_loss_weight: 0.0
+    
+    # MoE Settings
+    use_ste: true
+    expert_capacity: null
+    noise_std: 0.1
+
+# Alternative Hard Constraint Methods
+hard_constraint_variants:
+  relative_importance:
+    method: "relative_importance"
+    threshold: 0.1
+    description: "Blocks experts whose relative importance exceeds threshold"
+    
+  absolute_importance:
+    method: "absolute_importance" 
+    threshold: 0.1
+    description: "Blocks experts whose importance exceeds mean + threshold"
+
+# Training Configuration
+training:
+  max_epochs: 200
+  batch_size: 128
+  learning_rate: 0.1
+  weight_decay: 0.0005
+  momentum: 0.9
+  scheduler: "polynomial"
+  polynomial_power: 0.9
+
+# Data Configuration
+data:
+  dataset: "cifar100"
+  data_dir: "./data"
+  val_split: 5000
+  num_workers: 4
+  normalize: true
+  
+  augmentation:
+    random_crop: 
+      size: 32
+      padding: 4
+    random_horizontal_flip: true
+    color_jitter:
+      brightness: 0.3
+      contrast: 0.3
+      saturation: 0.3
+      hue: 0.3
+
+# Expected Results (from paper Table 4)
+expected_results:
+  test_accuracy: 0.75  # Slightly higher than soft constraints
+  vs_soft_constraints: "+1% accuracy improvement"
+  expert_specialization: "reduced"  # Less specialization than soft constraints
+  expert_generalization: "increased"  # More generalized experts
+  blocked_experts: "variable"  # Number of blocked experts varies over training
+  notes: "Hard constraints maintain more generalized experts"
+
+# Analysis Configuration
+analysis:
+  track_blocked_experts: true
+  log_importance_statistics: true
+  compare_with_soft_constraints: true
+  expert_specialization_analysis: true
+
+# Paper Context
+paper_reference:
+  section: "Table 4 - Soft vs Hard Constraints"
+  key_finding: "Hard constraints increase overall performance but reduce specialization"
+  method_comparison:
+    soft_constraints: "Better expert utilization, supports specialization"
+    hard_constraints: "More generalized experts, higher performance"
+  threshold_range: "Typically 0.05 - 0.2"
